@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arrakis Pulse – Sandworm Control</title>
+<meta name="claude:search" content="Interactive desert-planet control room inspired by Dune. A sensor map shows likely sandworm positions and spice sites, ranks mining sites by spice, risk and route cost, plans decoy vibrations, finds safe routes and raises evacuation alerts in a live simulation. Similar to a tactical strategy dashboard.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="style.css"></head><body>
+<header id="hd"><h1>Arrakis Pulse</h1><p>The Spice &amp; Sand Protocol – desert survival control room (simulated data)</p></header>
+<nav id="tabs" class="hide"><button data-t="home" aria-label="Home"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" style="vertical-align:-2px;margin-right:6px" aria-hidden="true"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>Home</button></nav>
+<main id="home"><div class="hero"><h1>Arrakis Pulse</h1><p>The Spice &amp; Sand Protocol. Choose a system to manage.</p></div>
+<div class="opts">
+<button class="opt o1" data-go="worm"><span class="tag">● Active</span><h2>Resource Extraction &amp; Threat Control</h2><span class="d">Risk-aware spice site ranking, safe routing, decoy planning, and sequential sensor handoff.</span><span class="go">Launch module →</span></button>
+<button class="opt o3" data-go="fin"><span class="tag">● Active</span><h2>Financial Security &amp; Ledger Integrity</h2><span class="d">Seller trust scoring, fraud risk flags (Approve / Investigate / Block), and SHA-256 tamper detection.</span><span class="go">Launch module →</span></button>
+<button class="opt o4" data-go="water"><span class="tag">● Active</span><h2>Water Management &amp; Distribution</h2><span class="d">Track consumption across sectors and buckets, predict shortages, and recommend efficient water allocation.</span><span class="wp"><b id="pr"></b><span class="chip" id="pb"></span></span><span class="go">Launch module →</span></button>
+</div></main>
+<main id="worm" class="hide">
+ <div id="alert" role="alert"></div>
+ <div class="grid">
+  <section class="card"><h2>Sensor map</h2>
+   <div class="radar"><canvas id="cv" width="720" height="480" aria-label="Map of spice sites, worm estimates and routes"></canvas></div>
+<div class="note">Dashed rings around each worm: inside red is extreme risk, inside orange is high or worse.</div>
+<div class="leg"><span><i class="dot" style="background:#22C55E"></i>Low risk</span><span><i class="dot" style="background:#F59E0B"></i>Medium</span><span><i class="dot" style="background:#F97316"></i>High</span><span><i class="dot" style="background:#EF4444"></i>Extreme</span><span><i class="dot" style="background:#EF4444;outline:2px solid #fff"></i>Sandworm (estimated)</span><span><i class="dot" style="background:#0EA5E9"></i>Decoy</span><span><i class="dot" style="background:#27c6a5"></i>Active sensor</span><span><i class="dot" style="background:#687782"></i>Used sensor</span><span><i class="dot" style="background:#e9eef2"></i>Standby sensor</span></div>
+
+<div class="note">Green sensors attract sandworms; each switches off at a safe distance and hands off to the next sensor. Click any site to see its details and safest route. Right-click a site to see its priority and coordinates and to choose it for mining. The gold ring marks the top pick.</div>
+  </section>
+  <div><section class="card"><h2 id="tt">Top site</h2><div id="top"></div>
+<aside id="insp" class="hide" aria-label="Sector details"><button class="btn" id="ix">Close</button><div id="ib"></div><div class="row"><button class="btn p" id="im">Mine this site</button><button class="btn" id="ir">Show safest route</button></div></aside>
+   <div class="row"><button class="btn" id="bd">Distract sandworms</button><button class="btn p" id="bs">Start mission</button><button class="btn" id="br">Reset</button></div>
+   <h3>Mission status</h3><div id="st" class="note">Press Start mission to begin the simulation.</div>
+  </section></div>
+ </div>
+ <div class="g2">
+  <section class="card"><h2>Spice amount by site</h2><div id="c1"></div><div class="note">All eleven sites by spice amount, coloured by risk tier: low under 20%, medium under 40%, high under 60%, extreme from 60%.</div></section>
+  <section class="card"><h2>Sandworm risk by site (priority order)</h2><div id="c2"></div><div class="note">Risk = e^(−distance to nearest worm ÷ 13.5). Closer worm, higher risk.</div></section>
+ </div>
+ <section class="card" style="margin-top:12px"><h2>Site priority</h2><div class="tw"><table id="tb"></table></div>
+  <div id="rt" style="margin-top:10px"></div>
+  <div class="note">Priority = rank by score. Score = spice × (1 − risk) ÷ route cost. Route cost adds distance, soft-sand drag and a worm penalty. Carry = convoy capacity reduced by soft sand and distance.</div></section>
+</main>
+<main id="fin" class="hide">
+<div class="tiles" id="fc"></div>
+<section class="card gap"><h2>Sales ledger</h2><div id="banner" class="hide" role="alert">⚠ CHAIN INTEGRITY BROKEN</div><p id="fm"></p><div class="tw"><table id="ft"></table></div>
+<div class="row"><button class="btn p" id="tam">Tamper with record #2</button><button class="btn" id="fr">Reset ledger</button></div>
+<div class="note">Final = sale risk + 0.3 × (50 − seller trust). Below 40 approve, 40–69 investigate, 70+ block. Each blocked sale costs the seller 10 trust.</div></section>
+<section class="card gap"><h2>Test a new sale</h2><div class="row form"><label>Seller<select id="as"></select></label><label>Buyer<select id="ab"></select></label><label>Spice units<input id="aq" type="number" min="1" value="700"></label><label>Price per unit<input id="ap" type="number" min="1" value="10"></label><label>Time<input id="at" type="time" value="12:00"></label><button class="btn p" id="add">Add sale</button></div></section>
+<h2 class="gap">Sellers</h2><div class="tiles" id="fs"></div>
+</main>
+<main id="water" class="hide">
+<section class="card"><h2>Water Management &amp; Distribution</h2>
+<div class="form whead"><b id="wsn"></b><label>Change sector<select id="wsel"></select></label></div>
+<div id="wty"></div>
+<div id="wal" class="hide" role="alert">LEAK ALERT: Abnormal water loss detected in line/sector — inspect pressure &amp; reduce non-essential draw</div>
+<dl><dt id="wlt">Last Water Cycle</dt><dd id="wlc"></dd><dt>Est. Daily Water Use</dt><dd id="wday"></dd></dl>
+<div class="note">One cycle at this site:</div><dl id="wd" class="note"></dl>
+<span class="chip" id="wb"></span> <span class="chip hide" id="ws" style="background:#EF4444">SPIKE / LEAK</span>
+<b id="wl" style="display:block;font-size:20px"></b><div class="wbar"><div id="wf"></div></div><div class="note" id="wn"></div>
+<h3>Recommendations</h3><ul id="wt"></ul><h3>Sector details</h3><dl id="wx"></dl>
+<div class="wbtn"><button class="btn" id="wc">Run One Cycle</button><button class="btn" id="wk">Simulate Leak / Spike</button><button class="btn" id="wm">Conservation Mode</button><button class="btn" id="wr">Reset Water</button></div><div class="note" id="wg" aria-live="polite"></div>
+<h3>Estimated daily water use by site</h3><div id="wg2"></div><div class="note">Units per day if the site is worked all day (10 working cycles). Includes drag, route length, mining time and worm risk. Select a bar to switch sites.</div>
+</section>
+</main>
+<div id="cm" class="hide" role="menu"><div id="cmi"></div><button id="cm1">Mine this site</button><button id="cm2">Show safest route</button></div>
+<script src="script.js"></script><script src="fraud.js"></script><script src="water.js"></script></body></html>
